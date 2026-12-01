@@ -7,6 +7,26 @@ keywords: PluginStream extensions, PluginStream repositories, cloudstream extens
 permalink: /extensions/
 ---
 
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  "name": "How to add the PluginStream repository",
+  "description": "Add the community-maintained pluginstream repository to PluginStream in six steps and start downloading plugins.",
+  "image": "{{ site.url }}/og-default.jpg",
+  "totalTime": "PT2M",
+  "tool": [{ "@type": "HowToTool", "name": "PluginStream for Android" }],
+  "step": [
+    { "@type": "HowToStep", "position": 1, "name": "Open the Extensions panel", "text": "Go to app Settings and scroll down to select the Extensions tab." },
+    { "@type": "HowToStep", "position": 2, "name": "Open the repository menu", "text": "Tap the + Add Repository button in the bottom-right corner." },
+    { "@type": "HowToStep", "position": 3, "name": "Enter the shortcode", "text": "In the Repository URL or Shortcode field, type: pluginstream (case-insensitive)." },
+    { "@type": "HowToStep", "position": 4, "name": "Confirm the repository", "text": "Tap Add repository, then confirm by tapping Add repository again on the popup." },
+    { "@type": "HowToStep", "position": 5, "name": "Wait for auto-indexing", "text": "A toast appears once loading finishes and every repository shows up automatically." },
+    { "@type": "HowToStep", "position": 6, "name": "Download plugins", "text": "Tap any Repository Card to expand its plugins, then tap the Download icon next to the plugin you want." }
+  ]
+}
+</script>
+
 <style>
     /* ── Setup steps ── */
     .ext-steps { list-style: none; padding: 0; margin: 0; counter-reset: step; display: grid; gap: 14px; }
@@ -46,7 +66,10 @@ permalink: /extensions/
         font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700;
         text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent);
     }
-    .ext-repo__cta svg { width: 16px; height: 16px; flex: none; }
+    .ext-repo__cta svg { width: 16px; height: 16px; flex: none; transition: transform 160ms var(--ease); }
+    @media (hover: hover) {
+        .ext-repo__link:hover .ext-repo__cta svg { transform: translateX(4px); }
+    }
     .ext-repo__link:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
     .ext-repo--msg {
         grid-column: 1 / -1; padding: 1.5rem;
@@ -65,22 +88,6 @@ permalink: /extensions/
         display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
         margin: -6px 0 22px;
     }
-    .ext-search {
-        position: relative; display: flex; align-items: center;
-        flex: 1 1 260px; min-width: 0;
-        background: var(--surface);
-        border: var(--bw-panel) solid var(--ink);
-        box-shadow: var(--sh-sub);
-    }
-    .ext-search > svg { width: 20px; height: 20px; flex: none; margin-left: 14px; color: var(--ink-soft); }
-    .ext-search input {
-        flex: 1; min-width: 0; border: 0; background: transparent;
-        padding: 14px 14px 14px 10px;
-        font-family: var(--font-body); font-size: 0.9375rem; color: var(--ink);
-    }
-    .ext-search input::placeholder { color: var(--ink-soft); }
-    .ext-search input:focus { outline: none; }
-    .ext-search:focus-within { outline: 3px solid var(--accent); outline-offset: 3px; }
     .ext-count {
         flex: none; padding: 8px 12px;
         background: var(--surface-variant); border: var(--bw-chip) solid var(--ink);
@@ -93,6 +100,7 @@ permalink: /extensions/
         color: var(--ink-soft); font-family: var(--font-mono); font-size: 0.875rem;
         background: var(--surface-variant); border: var(--bw-chip) solid var(--ink);
     }
+    .ext-loading { grid-column: 1 / -1; }
 
     /* ── Checklist text wrap ── */
     .checklist li > span:last-child { min-width: 0; word-break: normal; overflow-wrap: break-word; text-align: left; }
@@ -139,14 +147,25 @@ permalink: /extensions/
             <p class="section-header__subtitle" id="repoMeta">Loading the live repository list…</p>
         </div>
         <div class="ext-toolbar reveal">
-            <label class="ext-search" for="repoSearch">
+            <label class="field-search" for="repoSearch">
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
                 <input type="search" id="repoSearch" placeholder="Filter by name or description…" autocomplete="off" spellcheck="false" aria-label="Filter repositories">
             </label>
             <span class="ext-count" id="repoCount" aria-live="polite">Loading…</span>
         </div>
-        <ul class="news-list__items ext-repos reveal" id="repoList">
-            <li class="ext-repo--msg">Loading repositories…</li>
+        <ul class="news-list__items ext-repos reveal" id="repoList" aria-busy="true">
+            <li class="ext-loading">
+                <div class="readme-loading" role="status" aria-live="polite">
+                    <p class="readme-loading__status">
+                        <span class="readme-loading__pulse" aria-hidden="true"></span>
+                        <span>Loading repositories…</span>
+                    </p>
+                    <div class="readme-loading__bar" aria-hidden="true"></div>
+                    <div class="readme-loading__skeleton" aria-hidden="true">
+                        <span></span><span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                </div>
+            </li>
         </ul>
         <noscript>
             <p class="ext-repo--msg">This directory needs JavaScript to load its live list. You can also browse it on
@@ -230,6 +249,7 @@ permalink: /extensions/
     <div class="container">
         <div class="get-listed__card reveal-scale">
             <div>
+                <span class="stamp-tag"><span>Tips</span></span>
                 <h2 class="get-listed__title">Good to know</h2>
                 <p class="get-listed__desc">A few details that save time once you start adding repositories.</p>
                 <a href="https://pluginstream.pages.dev/" class="get-listed__btn" target="_blank" rel="noopener">
@@ -252,6 +272,7 @@ permalink: /extensions/
 <section class="cta">
     <div class="container">
         <div class="cta__inner reveal">
+            <span class="stamp-tag"><span>Install</span></span>
             <h2 class="cta__title">Not installed yet?</h2>
             <p class="cta__desc">Grab PluginStream first, then come back here and tap any repository to add it in one tap.</p>
             <div class="cta__buttons">
@@ -323,6 +344,7 @@ permalink: /extensions/
     }
 
     function paint(list, query) {
+        listEl.setAttribute('aria-busy', 'false');
         listEl.textContent = '';
 
         if (!list.length) {
@@ -370,6 +392,7 @@ permalink: /extensions/
     }
 
     function fail() {
+        listEl.setAttribute('aria-busy', 'false');
         listEl.textContent = '';
         listEl.appendChild(message(
             'Could not load the live repository list right now. ' +

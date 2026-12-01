@@ -21,6 +21,11 @@ redirect_from:
         {% include newsletter.html id="blog-hero" title="Get the next post" no_subtitle=true %}
     </div>
 
+    <div class="section-header reveal">
+        <p class="section-header__overline">Archive</p>
+        <h2 class="section-header__title">All posts</h2>
+    </div>
+
     <ul class="news-list__items">
         {% assign posts = site.news | sort: "date" | reverse %}
         {% for post in posts %}

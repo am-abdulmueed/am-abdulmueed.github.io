@@ -5,8 +5,8 @@
     const themeSheet = document.getElementById('themeSheet');
     const html = document.documentElement;
     const themes = [
-        { name: 'light', icon: 'sun', label: 'Light' },
         { name: 'dark', icon: 'moon', label: 'Dark' },
+        { name: 'light', icon: 'sun', label: 'Light' },
         { name: 'auto', icon: 'auto', label: 'System Auto' },
         { name: 'sepia', icon: 'sepia', label: 'Sepia' },
         { name: 'ocean', icon: 'ocean', label: 'Ocean' },
@@ -15,8 +15,9 @@
     const cycle = themes.map(theme => theme.name);
     let idx = 0;
     const saved = localStorage.getItem('gs-theme');
-    if (cycle.includes(saved)) { idx = cycle.indexOf(saved); html.dataset.theme = saved; }
-    else { html.dataset.theme = 'light'; }
+    const initial = cycle.includes(saved) ? saved : 'dark';
+    idx = cycle.indexOf(initial);
+    html.dataset.theme = initial;
     syncIcon();
     if (toggle && themeSheet) {
         toggle.addEventListener('click', () => themeSheet.showModal());

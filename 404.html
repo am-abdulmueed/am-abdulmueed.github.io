@@ -1,0 +1,45 @@
+---
+layout: default
+title: Page not found
+title_full: Page not found — Abdul Mueed
+description: The page you were looking for doesn't exist or has moved. Head back home, read the blog, or download PluginStream.
+noindex: true
+sitemap: false
+permalink: /404.html
+---
+
+<style>
+    .err-art { display: flex; justify-content: center; margin-bottom: 14px; }
+    .err-art svg { width: clamp(104px, 22vw, 148px); height: auto; overflow: visible; }
+    .err-art__half--l { fill: var(--ink); animation: errPullL 2.8s var(--ease) infinite; }
+    .err-art__half--r { fill: var(--ink); animation: errPullR 2.8s var(--ease) infinite; }
+    .err-art__spark { fill: var(--accent); transform-origin: center center; animation: errSpark 2.8s var(--ease) infinite; }
+    @keyframes errPullL { 0%, 52%, 100% { transform: translateX(0); } 74% { transform: translateX(-1.8px); } }
+    @keyframes errPullR { 0%, 52%, 100% { transform: translateX(0); } 74% { transform: translateX(1.8px); } }
+    @keyframes errSpark {
+        0%, 48% { opacity: 1; transform: scaleY(1); }
+        60%, 72% { opacity: 0; transform: scaleY(0); }
+        84%, 100% { opacity: 1; transform: scaleY(1); }
+    }
+</style>
+
+<section class="page-hero container">
+    <div class="page-hero__inner">
+        <div class="err-art" aria-hidden="true">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <g class="err-art__half--l"><path d="M11 7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1S5.29 8.9 7 8.9h4V7z"/></g>
+                <g class="err-art__half--r"><path d="M13 17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1S18.71 15.1 17 15.1h-4V17z"/></g>
+                <rect class="err-art__spark" x="10.4" y="11" width="3.2" height="2"/>
+            </svg>
+        </div>
+        <p class="section-header__overline">Error 404</p>
+        <h1 class="page-hero__title">This page went off the map</h1>
+        <p class="page-hero__subtitle">The link is broken, moved, or never existed. It might be a typo in the URL — but nothing is lost. Pick a direction below and you are back on track.</p>
+        <div class="page-hero__actions">
+            <a href="/" class="btn btn--filled">Back home</a>
+            <a href="/blog/" class="btn btn--tonal">Read the blog</a>
+            <a href="/download/" class="btn btn--outlined">Download PluginStream</a>
+            <a href="/contact/" class="btn btn--outlined">Contact me</a>
+        </div>
+    </div>
+</section>

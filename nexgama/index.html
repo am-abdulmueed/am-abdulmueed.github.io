@@ -43,23 +43,6 @@ permalink: /nexgama/
     gap: 12px;
     margin: 0 0 1.25rem;
 }
-.nexgama-search {
-    flex: 1;
-    min-width: 0;
-    height: 48px;
-    padding: 0 14px;
-    border: var(--bw-btn) solid var(--ink);
-    border-radius: 0;
-    background: var(--surface);
-    color: var(--ink);
-    font: 500 1rem/1 var(--font-body);
-    box-shadow: var(--sh-btn);
-}
-.nexgama-search:focus {
-    outline: none;
-    background: var(--page);
-    box-shadow: 6px 6px 0 var(--shadow);
-}
 .nexgama-grid-card h3 {
     color: var(--ink);
 }
@@ -93,6 +76,10 @@ permalink: /nexgama/
     height: 100%;
     display: block;
     object-fit: contain;
+    transition: transform 320ms var(--ease);
+}
+@media (hover: hover) {
+    .nexgama-grid-card:hover .nexgama-grid-card__thumb img { transform: scale(1.05); }
 }
 .nexgama-grid-card__body {
     padding: 10px 12px 12px;
@@ -109,6 +96,7 @@ permalink: /nexgama/
     font: 700 0.6875rem/1 var(--font-mono);
     text-transform: uppercase;
 }
+.nexgama-loading { grid-column: 1 / -1; }
 .nexgama-status {
     margin: 1rem 0 0;
     color: var(--ink-soft);
@@ -189,7 +177,6 @@ permalink: /nexgama/
 }
 @media (max-width: 640px) {
     .nexgama-toolbar { gap: 8px; }
-    .nexgama-search { height: 44px; box-shadow: 3px 3px 0 var(--shadow); }
     .nexgama-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .nexgama-grid-card { box-shadow: 3px 3px 0 var(--shadow); }
     .nexgama-grid-card__body { padding: 8px 9px 10px; }
@@ -208,16 +195,31 @@ permalink: /nexgama/
 
 <section class="nexgama container" aria-label="NexGama game catalogue">
     <div class="nexgama-toolbar">
-        <label class="sr-only" for="nexgamaSearch">Search games</label>
-        <input class="nexgama-search" id="nexgamaSearch" type="search" placeholder="Search games…" autocomplete="off">
+        <label class="field-search" for="nexgamaSearch">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg>
+            <input id="nexgamaSearch" type="search" placeholder="Search games…" autocomplete="off" aria-label="Search games">
+        </label>
     </div>
 
     <div class="section-header reveal" style="margin-top: 2rem;">
         <p class="section-header__overline" id="nexgamaSectionOverline">Catalogue</p>
         <h2 class="section-header__title" id="nexgamaSectionTitle">All games</h2>
     </div>
-    <div class="nexgama-grid" id="nexgamaGrid" role="list" aria-live="polite"></div>
-    <p class="nexgama-status" id="nexgamaStatus" role="status">Loading games…</p>
+    <div class="nexgama-grid" id="nexgamaGrid" role="list" aria-live="polite" aria-busy="true">
+        <div class="nexgama-loading">
+            <div class="readme-loading" role="status" aria-live="polite">
+                <p class="readme-loading__status">
+                    <span class="readme-loading__pulse" aria-hidden="true"></span>
+                    <span>Loading games…</span>
+                </p>
+                <div class="readme-loading__bar" aria-hidden="true"></div>
+                <div class="readme-loading__skeleton" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span><span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <p class="nexgama-status" id="nexgamaStatus" role="status"></p>
     <div class="nexgama-more">
         <a class="btn btn--filled" href="https://play.google.com/store/apps/details?id=com.betapix.nexgama" target="_blank" rel="noopener noreferrer">See all on Google Play</a>
     </div>
@@ -269,6 +271,7 @@ permalink: /nexgama/
     }
 
     function render(list) {
+        grid.setAttribute('aria-busy', 'false');
         grid.innerHTML = list.map(card).join('');
         status.textContent = list.length ? list.length + ' games' : 'No games found.';
     }
@@ -365,7 +368,9 @@ permalink: /nexgama/
             if (game) openGame(game);
         })
         .catch(() => {
+            grid.setAttribute('aria-busy', 'false');
             status.textContent = 'Could not load the NexGama catalogue.';
         });
 })();
 </script>
+

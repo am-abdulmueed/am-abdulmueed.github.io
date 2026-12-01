@@ -218,3 +218,116 @@
     .privacy-container .info-box,
     .privacy-container .contact-section { padding: 1.5rem 1.25rem; }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   MODERN PASS — masthead wash, indexed sections, richer panels
+   Stays in-system: ink borders, hard shadows, zero radius, accent = fill.
+   ══════════════════════════════════════════════════════════════ */
+
+/* Halftone corner wash on the masthead */
+.privacy-hero { position: relative; overflow: hidden; }
+.privacy-hero::after {
+    content: '';
+    position: absolute;
+    top: 62px; right: 24px;
+    width: 190px; height: 150px;
+    background-image: radial-gradient(var(--screentone) 1.5px, transparent 1.7px);
+    background-size: 6px 6px;
+    -webkit-mask-image: radial-gradient(ellipse 190px 150px at 100% 0%, #000 16%, transparent 70%);
+    mask-image: radial-gradient(ellipse 190px 150px at 100% 0%, #000 16%, transparent 70%);
+    pointer-events: none;
+}
+
+/* Accent rule that draws in under the page title */
+.privacy-hero h1::after {
+    content: '';
+    display: block;
+    width: 66px; height: 7px;
+    margin: 18px 0 0;
+    background: var(--accent);
+    border: 2px solid var(--ink);
+    transform: scaleX(0);
+    transform-origin: left center;
+    animation: barDraw 460ms 140ms var(--ease) forwards;
+}
+
+/* Indexed section headings — hanko number before each h2 */
+.privacy-container { counter-reset: psec; }
+.privacy-container h2 { counter-increment: psec; position: relative; }
+.privacy-container h2::before {
+    content: counter(psec, decimal-leading-zero);
+    display: inline-grid;
+    place-items: center;
+    min-width: 36px; height: 36px;
+    margin-right: 12px;
+    padding: 0 6px;
+    background: var(--accent);
+    color: var(--on-accent);
+    border: var(--bw-chip) solid var(--ink);
+    box-shadow: var(--sh-sub);
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    line-height: 1;
+    transform: rotate(-3deg) translateY(-2px);
+    vertical-align: middle;
+}
+.privacy-container h2:nth-of-type(even)::before { transform: rotate(3deg) translateY(-2px); }
+.privacy-container .contact-section h2 { counter-increment: none; }
+.privacy-container .contact-section h2::before { content: none; }
+
+/* Info panel — halftone corner wash, text stays above it */
+.privacy-container .info-box { position: relative; overflow: hidden; }
+.privacy-container .info-box::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 140px; height: 110px;
+    background-image: radial-gradient(var(--screentone) 1.4px, transparent 1.6px);
+    background-size: 5px 5px;
+    -webkit-mask-image: radial-gradient(ellipse 140px 110px at 100% 0%, #000 22%, transparent 72%);
+    mask-image: radial-gradient(ellipse 140px 110px at 100% 0%, #000 22%, transparent 72%);
+    pointer-events: none;
+}
+.privacy-container .info-box > * { position: relative; z-index: 1; }
+
+/* "What we don't collect" tiles — lift on hover like the rest of the site */
+@media (hover: hover) {
+    .privacy-container .no-collect-item {
+        transition: transform 120ms var(--ease), box-shadow 120ms var(--ease);
+    }
+    .privacy-container .no-collect-item:hover {
+        transform: translate(-3px, -3px);
+        box-shadow: 6px 6px 0 var(--shadow);
+    }
+}
+
+/* Contact panel — halftone corner + chevron on each action link */
+.privacy-container .contact-section { position: relative; overflow: hidden; }
+.privacy-container .contact-section::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 150px; height: 110px;
+    background-image: radial-gradient(var(--screentone) 1.4px, transparent 1.6px);
+    background-size: 5px 5px;
+    -webkit-mask-image: radial-gradient(ellipse 150px 110px at 0% 100%, #000 20%, transparent 72%);
+    mask-image: radial-gradient(ellipse 150px 110px at 0% 100%, #000 20%, transparent 72%);
+    pointer-events: none;
+}
+.privacy-container .contact-section > * { position: relative; z-index: 1; }
+.privacy-container .contact-section .stamp-tag { margin-bottom: 16px; }
+.privacy-container .contact-link::after {
+    content: '';
+    width: 7px; height: 7px;
+    border-top: 2.5px solid currentColor;
+    border-right: 2.5px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform 140ms var(--ease);
+}
+@media (hover: hover) {
+    .privacy-container .contact-link:hover::after { transform: rotate(45deg) translate(2px, -2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .privacy-hero h1::after { animation: none; transform: scaleX(1); }
+}

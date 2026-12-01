@@ -8,14 +8,34 @@ permalink: /download/
 ---
 
 <style>
-    /* ── Latest version tag ─────────────────────────────────── */
+    /* ── Latest version plank ───────────────────────────────── */
     .dl-latest {
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 12px;
-        margin-bottom: 24px;
+        gap: 12px 16px;
+        margin-bottom: 28px;
+        padding: 18px 20px;
+        position: relative;
+        overflow: hidden;
+        background: var(--surface-variant);
+        border: var(--bw-chip) solid var(--ink);
+        box-shadow: var(--sh-sub);
     }
+    .dl-latest::after {
+        content: '';
+        position: absolute;
+        top: 0; right: 0;
+        width: 150px; height: 100%;
+        background-image: radial-gradient(var(--screentone) 1.4px, transparent 1.6px);
+        background-size: 5px 5px;
+        -webkit-mask-image: radial-gradient(ellipse 150px 90px at 100% 0%, #000 20%, transparent 74%);
+        mask-image: radial-gradient(ellipse 150px 90px at 100% 0%, #000 20%, transparent 74%);
+        pointer-events: none;
+    }
+    .dl-latest__tag,
+    .dl-latest__ver,
+    .dl-latest__meta { position: relative; z-index: 1; }
     .dl-latest__tag {
         display: inline-block;
         font-size: 0.75rem;
@@ -349,6 +369,7 @@ permalink: /download/
 
 <section class="container download-trust">
     <div class="download-trust__card reveal">
+        <span class="stamp-tag"><span>Signed builds</span></span>
         <h2>Verify your download</h2>
         <p>All Android releases are signed with this fingerprint. Auto-updates inside PluginStream reject any APK whose signing key doesn't match.</p>
         <p class="download-trust__hash"><strong>SHA-256:</strong><br><code>B7:F2:8E:19:8E:48:C1:93:B0:38:C6:5D:92:DD:F7:BC:07:7B:0D:B5:9E:BC:9B:25:0A:6D:AC:48:C1:18:03:CA</code></p>
