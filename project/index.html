@@ -24,6 +24,18 @@ permalink: /project/
     }
     .news-article__body a.gh-badge-link { text-decoration: none; }
 
+    /* ── README images: modern rounded look ───────────────────
+       Rounded edges instead of hard square corners, avatars as circles. */
+    .news-article__body img { border-radius: 16px; }
+    .news-article__body img.gh-badge { border-radius: 4px; }
+    .news-article__body img.gh-avatar {
+        width: 128px;
+        height: 128px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    .news-article__body a.gh-img-link { text-decoration: none; }
+
     /* ── README loading state ─────────────────────────────────
        Jab tak README fetch ho raha hai, skeleton + indeterminate bar
        dikhao taake page toota hua na lage. */
@@ -99,13 +111,19 @@ permalink: /project/
         to { transform: translateX(320%); }
     }
 
-    /* ── Copy-link button (git clone / command blocks) ───────── */
+    /* ── Code block action buttons (copy / download / mark) ──── */
     .news-article__body .code-block { position: relative; }
-    .news-article__body .code-block pre { padding-top: 2.25rem; }
-    .news-article__body .code-copy {
+    .news-article__body .code-block pre { padding-top: 2.75rem; }
+    .news-article__body .code-actions {
         position: absolute;
-        top: 6px; right: 6px;
+        top: 8px; right: 8px;
         z-index: 2;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 6px;
+    }
+    .news-article__body .code-btn {
         font-family: var(--font-mono);
         font-size: 0.6875rem;
         text-transform: uppercase;
@@ -119,17 +137,20 @@ permalink: /project/
         transition: background 140ms var(--ease), color 140ms var(--ease),
                     transform 140ms var(--ease), box-shadow 140ms var(--ease);
     }
-    .news-article__body .code-copy:hover,
-    .news-article__body .code-copy:focus-visible {
+    .news-article__body .code-btn:hover,
+    .news-article__body .code-btn:focus-visible {
         outline: none;
         background: var(--ink);
         color: var(--page);
     }
-    .news-article__body .code-copy:active {
+    .news-article__body .code-btn:active {
         transform: translate(2px, 2px);
         box-shadow: 1px 1px 0 var(--shadow);
     }
-    .news-article__body .code-copy.is-copied { background: var(--accent); color: var(--on-accent); }
+    .news-article__body .code-btn.is-active { background: var(--accent); color: var(--on-accent); }
+
+    /* Highlight a marked (bookmarked) code block with an accent border */
+    .news-article__body .code-block.is-marked pre { border-color: var(--accent); }
 
     @media (prefers-reduced-motion: reduce) {
         .readme-loading__pulse,
@@ -182,6 +203,7 @@ permalink: /project/
 
     /* Repos jin ka live demo hai */
     const LIVE_SITES = {
+        'm3readme': 'https://am-abdulmueed.me/M3Readme/',
         'pluginstream': 'https://pluginstream.pages.dev/',
         'portfolio': 'https://am-abdulmueed.vercel.app/',
         'mysocials': 'https://msocials.vercel.app/',
@@ -303,11 +325,29 @@ permalink: /project/
                     const link = img.closest('a');
                     if (link) link.classList.add('gh-badge-link');
                 }
+                if (/avatars\.githubusercontent\.com|\/avatars?\//i.test(src)) {
+                    img.classList.add('gh-avatar');
+                }
                 if (!/^(https?:|data:)/i.test(src)) {
                     img.setAttribute('src', rawBase + src.replace(/^(\.\/|\/)/, ''));
                 }
                 img.setAttribute('loading', 'lazy');
             });
+
+            /* Also rewrite relative URLs in <picture><source srcset> —
+               otherwise the (prefers-color-scheme: dark) source resolves
+               against the page itself and breaks. */
+            holder.querySelectorAll('picture source[srcset]').forEach(source => {
+                const srcset = source.getAttribute('srcset') || '';
+                source.setAttribute('srcset', srcset.split(',').map(part => {
+                    const bits = part.trim().split(/\s+/).filter(Boolean);
+                    if (!bits.length) return '';
+                    const url = bits.shift();
+                    if (/^(https?:|data:)/i.test(url)) return [url, ...bits].join(' ');
+                    return [rawBase + url.replace(/^(\.\/|\/)/, ''), ...bits].join(' ');
+                }).join(', '));
+            });
+
             holder.querySelectorAll('a[href]').forEach(a => {
                 const href = a.getAttribute('href') || '';
                 if (!/^(https?:|mailto:|#)/i.test(href)) {
@@ -315,37 +355,73 @@ permalink: /project/
                 }
                 a.setAttribute('target', '_blank');
                 a.setAttribute('rel', 'noopener noreferrer');
+                /* No underline on image-only links (avatars, cards). */
+                if (a.querySelector('img') && !a.textContent.trim()) {
+                    a.classList.add('gh-img-link');
+                }
             });
 
-            /* Code blocks: (1) andar ka duplicate markdown link hata do,
-               (2) git clone / link wali command par copy button laga do */
-            holder.querySelectorAll('pre').forEach(pre => {
+            /* Action buttons on every code block — Copy / Download / Mark.
+               First strip the duplicate markdown link inside the code. */
+            const CODE_EXT = {
+                yaml: 'yaml', yml: 'yml', json: 'json', javascript: 'js', js: 'js',
+                typescript: 'ts', ts: 'ts', bash: 'sh', sh: 'sh', shell: 'sh', zsh: 'sh',
+                html: 'html', css: 'css', python: 'py', py: 'py', java: 'java',
+                kotlin: 'kt', markdown: 'md', md: 'md', xml: 'xml', toml: 'toml',
+                ini: 'ini', sql: 'sql', c: 'c', cpp: 'cpp', go: 'go', rust: 'rs'
+            };
+
+            /* Bookmark (Mark) state — persisted in localStorage so marked
+               blocks still show as marked on the next visit. */
+            const MARK_KEY = 'pluginstream:readme-marks';
+            let marks = {};
+            try { marks = JSON.parse(localStorage.getItem(MARK_KEY)) || {}; } catch (error) { marks = {}; }
+            const saveMarks = () => {
+                try { localStorage.setItem(MARK_KEY, JSON.stringify(marks)); } catch (error) {}
+            };
+
+            holder.querySelectorAll('pre').forEach((pre, index) => {
                 const code = pre.querySelector('code');
                 if (!code) return;
 
                 code.textContent = code.textContent.replace(
                     /\[(https?:\/\/[^\s\]]+)\]\(\1\)/g, '$1'
                 );
-
-                const text = code.textContent.trim();
-                const url = text.match(/https?:\/\/[^\s"'`)>]+/);
-                if (!url && !/\bgit clone\b/i.test(text)) return;
-
-                const payload = url ? url[0] : text;
+                const text = code.textContent.replace(/\n+$/, '');
 
                 const box = document.createElement('div');
                 box.className = 'code-block';
                 pre.parentNode.insertBefore(box, pre);
                 box.appendChild(pre);
 
-                const button = document.createElement('button');
-                button.type = 'button';
-                button.className = 'code-copy';
-                button.textContent = 'Copy link';
-                button.addEventListener('click', async () => {
+                const actions = document.createElement('div');
+                actions.className = 'code-actions';
+
+                /* Create a button and let its label briefly show a temporary
+                   "done" state (Copy → Copied!). */
+                const makeButton = (label, onClick) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'code-btn';
+                    btn.dataset.label = label;
+                    btn.textContent = label;
+                    btn.addEventListener('click', () => onClick(btn));
+                    return btn;
+                };
+                const flash = (btn, temp) => {
+                    btn.textContent = temp;
+                    btn.classList.add('is-active');
+                    setTimeout(() => {
+                        btn.textContent = btn.dataset.label;
+                        btn.classList.remove('is-active');
+                    }, 1600);
+                };
+
+                /* Copy — the whole code block to the clipboard */
+                actions.appendChild(makeButton('Copy', async btn => {
                     let copied = false;
                     try {
-                        await navigator.clipboard.writeText(payload);
+                        await navigator.clipboard.writeText(text);
                         copied = true;
                     } catch (error) {
                         /* Clipboard API blocked — text select karwa do */
@@ -355,14 +431,58 @@ permalink: /project/
                         selection.removeAllRanges();
                         selection.addRange(range);
                     }
-                    button.textContent = copied ? 'Copied!' : 'Press Ctrl+C';
-                    button.classList.toggle('is-copied', copied);
-                    setTimeout(() => {
-                        button.textContent = 'Copy link';
-                        button.classList.remove('is-copied');
-                    }, 1800);
+                    flash(btn, copied ? 'Copied!' : 'Ctrl+C');
+                }));
+
+                /* Download — save the code block as a file */
+                actions.appendChild(makeButton('Download', btn => {
+                    const lang = (code.className.match(/language-([\w-]+)/) || [])[1] || '';
+                    const ext = CODE_EXT[lang.toLowerCase()] || 'txt';
+                    const blobUrl = URL.createObjectURL(
+                        new Blob([text + '\n'], { type: 'text/plain;charset=utf-8' })
+                    );
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    a.download = `snippet.${ext}`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+                    flash(btn, 'Saved');
+                }));
+
+                /* Mark — bookmark the code block. Saved in localStorage, so it
+                   still shows as "Marked" on the next visit. */
+                const markId = `${data.name}#${index}`;
+                const markBtn = makeButton('Mark', btn => {
+                    if (marks[markId]) {
+                        delete marks[markId];
+                        btn.textContent = 'Mark';
+                        btn.dataset.label = 'Mark';
+                        btn.classList.remove('is-active');
+                        box.classList.remove('is-marked');
+                    } else {
+                        marks[markId] = {
+                            lang: (code.className.match(/language-([\w-]+)/) || [])[1] || '',
+                            label: (text.split('\n')[0] || '').slice(0, 80),
+                            at: Date.now()
+                        };
+                        btn.textContent = 'Marked';
+                        btn.dataset.label = 'Marked';
+                        btn.classList.add('is-active');
+                        box.classList.add('is-marked');
+                    }
+                    saveMarks();
                 });
-                box.appendChild(button);
+                if (marks[markId]) {
+                    markBtn.textContent = 'Marked';
+                    markBtn.dataset.label = 'Marked';
+                    markBtn.classList.add('is-active');
+                    box.classList.add('is-marked');
+                }
+                actions.appendChild(markBtn);
+
+                box.appendChild(actions);
             });
 
             /* nodes ko move karo (innerHTML se dobara banane par button ke
