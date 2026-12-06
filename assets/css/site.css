@@ -1529,6 +1529,34 @@ body::before {
 }
 .news-list__rss:hover { background: var(--accent); color: var(--on-accent); transform: translate(-2px,-2px); box-shadow: 5px 5px 0 var(--shadow); }
 
+/* Project action row — filled "View details" button + outlined GitHub/Live links.
+   Flex wrap + center alignment keeps all buttons the same height and baseline. */
+.project-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    align-items: center;
+}
+.project-actions .news-list__rss {
+    height: 48px;
+    padding: 0 22px;
+    font-size: 1.0625rem;
+    border: var(--bw-btn) solid var(--ink);
+    box-shadow: var(--sh-btn);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    background: var(--surface);
+    transition: transform 110ms var(--ease), box-shadow 110ms var(--ease),
+                background 110ms var(--ease), color 110ms var(--ease);
+}
+@media (hover: hover) {
+    .project-actions .news-list__rss:hover { transform: translate(-3px, -3px); box-shadow: 7px 7px 0 var(--shadow); }
+}
+.project-actions .news-list__rss:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--shadow); }
+
 .news-list__items { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.5rem; }
 .news-list__item {
     padding: 1.5rem;
