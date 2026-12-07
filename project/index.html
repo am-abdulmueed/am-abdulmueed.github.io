@@ -36,6 +36,35 @@ permalink: /project/
     }
     .news-article__body a.gh-img-link { text-decoration: none; }
 
+    /* ── README responsiveness ────────────────────────────────
+       README kabhi bhi side par overflow na kare: lambi strings toot jayein,
+       wide tables apne andar scroll karein, media 100% par clamp ho. */
+    .news-article__body { overflow-wrap: anywhere; }
+    .news-article__body img,
+    .news-article__body svg,
+    .news-article__body video,
+    .news-article__body iframe { max-width: 100%; }
+    .news-article__body pre { max-width: 100%; }
+    .news-article__body .readme-scroll {
+        max-width: 100%;
+        margin: 1.75rem 0;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .news-article__body .readme-scroll > table { margin: 0; min-width: 100%; }
+
+    /* Choti screens par README ko compact kar do (bada content side par na jaye) */
+    @media (max-width: 640px) {
+        .news-article__body { font-size: 1rem; }
+        .news-article__body h2 { font-size: 1.4rem; margin-top: 2rem; }
+        .news-article__body h3 { font-size: 1.15rem; margin-top: 1.5rem; }
+        .news-article__body table { font-size: 0.85rem; }
+        .news-article__body thead th,
+        .news-article__body tbody td { padding: 0.5rem 0.6rem; }
+        .news-article__body pre { padding: 0.75rem 0.875rem; }
+        .news-article__body img { max-height: 420px; }
+    }
+
     /* ── README loading state ─────────────────────────────────
        Jab tak README fetch ho raha hai, skeleton + indeterminate bar
        dikhao taake page toota hua na lage. */
@@ -205,6 +234,7 @@ permalink: /project/
     const LIVE_SITES = {
         'justalink': 'https://am-abdulmueed.me/justalink/',
         'm3readme': 'https://am-abdulmueed.me/m3readme/',
+        'temp-mail': 'https://am-abdulmueed.me/temp-mail/',
         'pluginstream': 'https://pluginstream.pages.dev/',
         'portfolio': 'https://am-abdulmueed.vercel.app/',
         'mysocials': 'https://msocials.vercel.app/',
@@ -327,7 +357,9 @@ permalink: /project/
                     const link = img.closest('a');
                     if (link) link.classList.add('gh-badge-link');
                 }
-                if (/avatars\.githubusercontent\.com|\/avatars?\//i.test(src)) {
+                /* Avatars — jaha bhi avatar jaisa link aaye (GitHub profile
+                   pics, gravatar, /avatar/ paths) us ko gol (round) banao. */
+                if (/avatars\.githubusercontent\.com|secure\.gravatar\.com|\/avatars?\/|^https?:\/\/github\.com\/[^/?#]+\.png/i.test(src)) {
                     img.classList.add('gh-avatar');
                 }
                 if (!/^(https?:|data:)/i.test(src)) {
@@ -361,6 +393,15 @@ permalink: /project/
                 if (a.querySelector('img') && !a.textContent.trim()) {
                     a.classList.add('gh-img-link');
                 }
+            });
+
+            /* Wide tables ko scroll container me wrap karo — kai column wali
+               README tables choti screens par side se bahar na jayein. */
+            holder.querySelectorAll('table').forEach(table => {
+                const wrap = document.createElement('div');
+                wrap.className = 'readme-scroll';
+                table.parentNode.insertBefore(wrap, table);
+                wrap.appendChild(table);
             });
 
             /* Action buttons on every code block — Copy / Download / Mark.
