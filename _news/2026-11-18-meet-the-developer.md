@@ -34,7 +34,7 @@ I also like projects that finish something. A snippet tool you can actually send
 - Quality options from **360p up to 4K**, plus **subtitles and Chromecast**
 - Ships as a **direct APK** from GitHub releases, with true auto-update via Shizuku, Sui or Dhizuku
 
-It's written in Kotlin, it's open source, and it's the project I spend the most time on. [Grab the latest APK](https://am-abdulmueed.github.io/download/) or read the [docs site](https://pluginstream.pages.dev/).
+It's written in Kotlin, it's open source, and it's the project I spend the most time on. [Grab the latest APK](https://am-abdulmueed.me/download/) or read the [docs site](https://pluginstream.pages.dev/).
 
 ### Web tools I actually use myself
 
@@ -73,7 +73,7 @@ A few things are in the pipeline: pushing PluginStream further, finishing CodeBi
 If you want to follow along, the best places are:
 
 - [GitHub](https://github.com/am-abdulmueed) — everything I ship lands here first
-- [am-abdulmueed.github.io](https://am-abdulmueed.github.io) — the site you're reading this on
+- [am-abdulmueed.me](https://am-abdulmueed.me) — the site you're reading this on
 - Email — [hello@am-abdulmueed.me](mailto:hello@am-abdulmueed.me)
 
 Thanks for reading. If one of these projects is useful to you, that's the whole point.

@@ -9,7 +9,7 @@ The official website and documentation for **PluginStream** — a free, open-sou
 
 This repository is a **static Jekyll site**. It contains no application code, no database and no server: every page is plain HTML/CSS plus a small amount of vanilla JavaScript that reads public data straight from the GitHub API in the visitor's browser.
 
-- **Live site:** [am-abdulmueed.github.io](https://am-abdulmueed.github.io)
+- **Live site:** [am-abdulmueed.me](https://am-abdulmueed.me)
 - **Repository:** [am-abdulmueed/am-abdulmueed.github.io](https://github.com/am-abdulmueed/am-abdulmueed.github.io)
 - **App source:** [am-abdulmueed/pluginstream](https://github.com/am-abdulmueed/pluginstream)
 - **App docs:** [pluginstream.pages.dev](https://pluginstream.pages.dev)
@@ -29,6 +29,7 @@ This repository is a **static Jekyll site**. It contains no application code, no
 - [Configuration reference](#configuration-reference)
 - [APIs and integrations](#apis-and-integrations)
 - [SEO and metadata](#seo-and-metadata)
+- [Offline support (PWA)](#offline-support-pwa)
 - [Design system](#design-system)
 - [GitHub Actions](#github-actions)
 - [Hosting and deployment](#hosting-and-deployment)
@@ -50,9 +51,10 @@ This repository is a **static Jekyll site**. It contains no application code, no
 | **Backend** | None. All live data comes from public APIs called by the browser |
 | **Build output** | `_site/` (generated, never committed) |
 | **Deployment** | GitHub Pages (classic server-side build) with a custom domain |
+| **Offline** | Installable PWA — a service worker caches visited pages and assets (`sw.js` + `offline.html`) |
 | **Licence** | Apache License 2.0 |
 
-Design goals, in order: fast on a cheap phone, readable without JavaScript, privacy-first (no cookies, no trackers, no accounts).
+Design goals, in order: fast on a cheap phone, readable without JavaScript, privacy-first (no cookies, no trackers, no accounts), and usable offline once installed.
 
 ---
 
@@ -73,6 +75,8 @@ Design goals, in order: fast on a cheap phone, readable without JavaScript, priv
 | `/admin/` | [`admin/index.html`](admin/index.html) | Decap CMS (noindex, `Disallow`ed in robots.txt) |
 | `/app/`, `/admin/dashboard.html` | [`app/index.html`](app/index.html), [`admin/dashboard.html`](admin/dashboard.html) | Auxiliary `noindex` pages that reference assets in the app repository |
 | `/robots.txt`, `/sitemap.xml`, `/llms.txt` | root | Crawler directives, generated sitemap, LLM-readable summary |
+| `/sw.js` | [`sw.js`](sw.js) | Service worker that powers offline support |
+| `/offline.html` | [`offline.html`](offline.html) | Offline fallback page (noindex), shown for pages that were never cached |
 
 ---
 
@@ -111,6 +115,8 @@ Design goals, in order: fast on a cheap phone, readable without JavaScript, priv
 ├── .well-known/             # assetlinks.json (Android App Links), keybase.txt
 ├── blog/                    # Blog index + RSS template
 ├── contact/ download/ extensions/ features/ privacy-policy/ project/  # One folder per page
+├── sw.js                    # Service worker — offline caching
+├── offline.html             # Offline fallback page (noindex)
 ├── robots.txt llms.txt site.webmanifest
 ├── favicon.* android-chrome-*.png apple-touch-icon.png og-default.jpg
 ├── Gemfile / Gemfile.lock   # Local toolchain only — GitHub Pages ignores these
@@ -335,6 +341,31 @@ Also maintained:
 
 `.github/workflows/indexnow.yml` re-submits every URL in the sitemap to IndexNow after each successful Pages deployment.
 
+The canonical domain is `https://am-abdulmueed.me` (set as `url:` in `_config.yml`); `am-abdulmueed.github.io` 301-redirects to it. Every canonical link, `og:url` and sitemap entry therefore uses the custom domain. To help the site surface for the author's name spellings, `_includes/head.html` also emits an `alternateName` list (`am-abdulmueed`, `abdulmueed`, `abdul mueed`, `abdulmueed dev`) on both the `Person` and `WebSite` JSON-LD, and the homepage carries the same variants as visible text and keywords.
+
+---
+
+## Offline support (PWA)
+
+The site is installable and keeps working without a connection.
+
+| File | Role |
+| --- | --- |
+| [`sw.js`](sw.js) | Service worker — caches the shell and every page/asset you visit |
+| [`offline.html`](offline.html) | Standalone fallback shown for a page that was never visited |
+| [`site.webmanifest`](site.webmanifest) | Web app manifest (name, icons, theme colour, `display: standalone`) |
+
+Caching strategy (see [`sw.js`](sw.js)):
+
+- **Pages** — network-first. Fresh HTML when online; the last cached copy when offline; otherwise `offline.html`.
+- **Same-origin assets** (CSS, JS, icons, images) — stale-while-revalidate: served instantly from cache, refreshed in the background.
+- **Web fonts** (`fonts.googleapis.com` / `fonts.gstatic.com`) — cache-first.
+- **Dynamic data** (GitHub API, the auth proxy, form posts) — always network, never cached.
+
+The worker is registered on every page from [`_includes/scripts.html`](_includes/scripts.html), guarded by a `'serviceWorker' in navigator` check and an `http(s)` protocol check. When the shell changes, bump the `CACHE` constant in [`sw.js`](sw.js) so old caches are dropped on the next `activate`.
+
+> Service workers need a secure context — the live site runs over HTTPS, and `http://localhost` counts as secure for local testing. A page must be visited once before it works offline.
+
 ---
 
 ## Design system
@@ -365,11 +396,11 @@ Both are intentionally dependency-free: `curl`, `python3` and shell only. `refre
 
 ## Hosting and deployment
 
-The site is hosted on **GitHub Pages** as a user site, served at [am-abdulmueed.github.io](https://am-abdulmueed.github.io):
+The site is hosted on **GitHub Pages** as a user site, served at [am-abdulmueed.me](https://am-abdulmueed.me) (custom domain, see `CNAME`):
 
 1. Content is pushed to the `main` branch of `am-abdulmueed/am-abdulmueed.github.io`.
 2. GitHub builds the site with Jekyll and publishes it automatically — no `gh-pages` branch, no committed build output.
-3. Because the repository is named `<user>.github.io`, the site is published at the `https://am-abdulmueed.github.io` root with HTTPS enabled by default.
+3. Because the repository is named `<user>.github.io`, the site is published at the site root. The `CNAME` file points it at the custom domain `am-abdulmueed.me`, with HTTPS enabled; `am-abdulmueed.github.io` then 301-redirects to the custom domain.
 4. Because Pages performs the build itself, `Gemfile`/`Gemfile.lock` are ignored in production; keep plugins limited to what Pages supports (currently `jekyll-sitemap` and `jekyll-redirect-from`).
 
 Set `url:` in `_config.yml` to the published domain — it drives canonical URLs, the sitemap, the RSS feed and JSON-LD. It must match the domain the site is actually served from.
@@ -493,4 +524,4 @@ For app bugs rather than website issues, open an issue on [am-abdulmueed/plugins
 - Design, code and maintenance by **Abdul Mueed**.
 - PluginStream and every referenced project remain the property of their respective authors.
 
-Questions, bug reports or sponsorship: use the [contact page](https://am-abdulmueed.github.io/contact/).
+Questions, bug reports or sponsorship: use the [contact page](https://am-abdulmueed.me/contact/).

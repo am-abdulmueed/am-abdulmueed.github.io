@@ -4,15 +4,15 @@
 
 ## Core pages
 
-- [Homepage](https://am-abdulmueed.github.io/): Who Abdul Mueed is, the stack he works in, and the projects he maintains.
-- [Download](https://am-abdulmueed.github.io/download/): Android install guide for PluginStream. Direct APK pulled live from GitHub releases, version history, and release notes for every tag. F-Droid and Play Store coming soon.
-- [Features](https://am-abdulmueed.github.io/features/): PluginStream's feature set in detail — discovery, silent install, auto-update, mirroring — plus the other open-source projects Abdul Mueed maintains.
-- [Extensions](https://am-abdulmueed.github.io/extensions/): How PluginStream's extension and repository system works. Six-step setup guide for the `pluginstream` shortcode, plus the full list of community repositories bundled with it.
-- [Project details](https://am-abdulmueed.github.io/project/): Per-repository detail view — README, stats and links fetched live from the GitHub API. Pass `?repo=<name>` to load a specific repository.
-- [Contact](https://am-abdulmueed.github.io/contact/): Contact form for bug reports, plugin submissions, press and sponsorship. Messages go straight to the developer's inbox.
-- [Blog](https://am-abdulmueed.github.io/blog/): Release notes, setup guides, and notes on building open-source software.
-- [Blog RSS](https://am-abdulmueed.github.io/blog/feed.xml): RSS 2.0 feed of the latest posts.
-- [Privacy Policy](https://am-abdulmueed.github.io/privacy-policy/): Privacy-first explainer. No personal data collected by default.
+- [Homepage](https://am-abdulmueed.me/): Who Abdul Mueed is, the stack he works in, and the projects he maintains.
+- [Download](https://am-abdulmueed.me/download/): Android install guide for PluginStream. Direct APK pulled live from GitHub releases, version history, and release notes for every tag. F-Droid and Play Store coming soon.
+- [Features](https://am-abdulmueed.me/features/): PluginStream's feature set in detail — discovery, silent install, auto-update, mirroring — plus the other open-source projects Abdul Mueed maintains.
+- [Extensions](https://am-abdulmueed.me/extensions/): How PluginStream's extension and repository system works. Six-step setup guide for the `pluginstream` shortcode, plus the full list of community repositories bundled with it.
+- [Project details](https://am-abdulmueed.me/project/): Per-repository detail view — README, stats and links fetched live from the GitHub API. Pass `?repo=<name>` to load a specific repository.
+- [Contact](https://am-abdulmueed.me/contact/): Contact form for bug reports, plugin submissions, press and sponsorship. Messages go straight to the developer's inbox.
+- [Blog](https://am-abdulmueed.me/blog/): Release notes, setup guides, and notes on building open-source software.
+- [Blog RSS](https://am-abdulmueed.me/blog/feed.xml): RSS 2.0 feed of the latest posts.
+- [Privacy Policy](https://am-abdulmueed.me/privacy-policy/): Privacy-first explainer. No personal data collected by default.
 
 ## Projects
 
@@ -34,5 +34,5 @@
 
 ## Optional
 
-- [Sitemap (XML)](https://am-abdulmueed.github.io/sitemap.xml): Machine-readable URL list.
-- [robots.txt](https://am-abdulmueed.github.io/robots.txt): Crawler directives.
+- [Sitemap (XML)](https://am-abdulmueed.me/sitemap.xml): Machine-readable URL list.
+- [robots.txt](https://am-abdulmueed.me/robots.txt): Crawler directives.

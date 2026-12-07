@@ -2,7 +2,7 @@
 layout: default
 title: Blog
 description: Essays, tutorials, and engineering deep-dives from Abdul Mueed — the developer behind PluginStream, CodeBin and AI-Base.
-keywords: Abdul Mueed blog, Abdul Mueed projects, PluginStream, CodeBin, AI-Base, kotlin android development, next.js tutorial, open source android app, indie developer blog
+keywords: am-abdulmueed, abdulmueed, Abdul Mueed blog, Abdul Mueed projects, PluginStream, CodeBin, AI-Base, kotlin android development, next.js tutorial, open source android app, indie developer blog
 permalink: /blog/
 redirect_from:
   - /news/

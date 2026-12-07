@@ -6,8 +6,8 @@ backend:
 
 publish_mode: editorial_workflow
 
-site_url: https://am-abdulmueed.github.io
-display_url: https://am-abdulmueed.github.io
+site_url: https://am-abdulmueed.me
+display_url: https://am-abdulmueed.me
 
 media_folder: assets/uploads
 public_folder: /assets/uploads

@@ -11,8 +11,8 @@ backend:
   branch: main
   base_url: https://decap-proxy.am-abdulmueed.workers.dev
 
-site_url: https://am-abdulmueed.github.io
-display_url: https://am-abdulmueed.github.io
+site_url: https://am-abdulmueed.me
+display_url: https://am-abdulmueed.me
 
 media_folder: assets/uploads
 public_folder: /assets/uploads
