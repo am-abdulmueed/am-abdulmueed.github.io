@@ -113,6 +113,42 @@
         }
     }
 
+    /* ─── Copy Post as Markdown ─── */
+    const copyBtn = document.getElementById('copyMdBtn');
+    if (copyBtn) {
+        const label = copyBtn.querySelector('.news-article__copy-label');
+        const idle = label ? label.textContent : 'Copy markdown';
+        let timer;
+        const setState = (text, state) => {
+            if (label) label.textContent = text;
+            copyBtn.dataset.state = state;
+        };
+        copyBtn.addEventListener('click', async () => {
+            clearTimeout(timer);
+            try {
+                const res = await fetch(copyBtn.dataset.mdUrl, { cache: 'no-cache' });
+                if (!res.ok) throw new Error(res.status);
+                const md = await res.text();
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(md);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = md;
+                    ta.style.position = 'fixed';
+                    ta.style.opacity = '0';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    ta.remove();
+                }
+                setState('Copied!', 'done');
+            } catch (err) {
+                setState('Copy failed', 'error');
+            }
+            timer = setTimeout(() => setState(idle, 'idle'), 1800);
+        });
+    }
+
     /* ─── Service Worker (offline support) ─── */
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         window.addEventListener('load', () => {

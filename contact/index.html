@@ -42,6 +42,15 @@ permalink: /contact/
             </div>
 
             <div class="contact-form__field">
+                <label id="cf-topic-label">What's this about? <span class="contact-form__hint">tap to pre-fill</span></label>
+                <div class="contact-chips" role="group" aria-labelledby="cf-topic-label">
+                    <button type="button" class="contact-chip" data-template="build" aria-pressed="false">Build a project</button>
+                    <button type="button" class="contact-chip" data-template="fix" aria-pressed="false">Fix a problem</button>
+                    <button type="button" class="contact-chip" data-template="collab" aria-pressed="false">Collaboration</button>
+                </div>
+            </div>
+
+            <div class="contact-form__field">
                 <label for="cf-message">Message</label>
                 <textarea id="cf-message" name="message" placeholder="What can I help you with?" required></textarea>
             </div>
@@ -111,7 +120,46 @@ permalink: /contact/
 
     const submitBtn = document.getElementById("cf-submit");
     const statusEl = document.getElementById("cf-status");
+    const messageEl = document.getElementById("cf-message");
+    const chips = Array.from(document.querySelectorAll(".contact-chip"));
     const EMAIL = "am.abdulmueed1@gmail.com";
+
+    // Message box grows to fit its content — no inner scrollbar.
+    function autoGrow() {
+        const border = messageEl.offsetHeight - messageEl.clientHeight;
+        messageEl.style.height = "auto";
+        messageEl.style.height = messageEl.scrollHeight + border + "px";
+    }
+    messageEl.addEventListener("input", autoGrow);
+    autoGrow();
+
+    // Ready-made messages. The __CARET__ token marks where the caret lands.
+    const TEMPLATES = {
+        build: "Hi Abdul Mueed,\n\nI'd like to build a project with you.\n\nWhat it is: __CARET__\nWhat I need help with: \nTimeline / budget: \n\nThanks,\n",
+        fix: "Hi Abdul Mueed,\n\nI ran into a problem in the app. __CARET__{app name}\n\nWhat's happening: \nSteps to reproduce: \nDevice & app version: \n\nThanks,\n",
+        collab: "Hi Abdul Mueed,\n\nI'd like to collaborate.\n\nThe idea: __CARET__\nWhat I can bring: \nHow we could work together: \n\nThanks,\n"
+    };
+
+    function clearChips() {
+        chips.forEach(chip => chip.setAttribute("aria-pressed", "false"));
+    }
+
+    chips.forEach(chip => {
+        chip.addEventListener("click", () => {
+            const tpl = TEMPLATES[chip.dataset.template];
+            if (!tpl) return;
+            const caret = tpl.indexOf("__CARET__");
+            messageEl.value = tpl.replace("__CARET__", "");
+            autoGrow();
+            clearChips();
+            chip.setAttribute("aria-pressed", "true");
+            messageEl.focus();
+            if (caret > -1) {
+                const holder = messageEl.value.slice(caret).match(/^\{[^}]+\}/);
+                messageEl.setSelectionRange(caret, holder ? caret + holder[0].length : caret);
+            }
+        });
+    });
 
     function setStatus(message, kind) {
         statusEl.textContent = message;
@@ -139,6 +187,8 @@ permalink: /contact/
                 if (result.success) {
                     setStatus("Message sent — I'll reply soon, InshaAllah.", "ok");
                     form.reset();
+                    clearChips();
+                    autoGrow();
                 } else {
                     throw new Error(result.message || "Sending failed");
                 }

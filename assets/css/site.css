@@ -773,15 +773,16 @@ body::before {
 .hero__phone { position: relative; width: 280px; z-index: 2; }
 
 .hero__phone-frame {
-    border-radius: 0;
+    border-radius: 28px;
     overflow: hidden;
     border: var(--bw-panel) solid var(--ink);
     background: var(--surface);
     box-shadow: 10px 10px 0 var(--accent), 10px 10px 0 3px var(--ink);
     transform: rotate(-3deg);
+    aspect-ratio: 1 / 1;
 }
 
-.hero__phone-frame img { width: 100%; display: block; }
+.hero__phone-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
 /* Floating chips — skewed ink stamps */
 .hero__chip {
@@ -1606,11 +1607,46 @@ body::before {
    warna date + tags nav ke neeche chale jate hain. */
 .news-article--post { padding-top: calc(64px + var(--announce-height) + 2rem); }
 .news-article__header { margin-bottom: 2rem; }
+.news-article__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+}
+.news-article__copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    flex-shrink: 0;
+    height: 44px;
+    padding: 0 18px;
+    border: var(--bw-panel) solid var(--ink);
+    background: var(--surface-variant);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: var(--sh-btn);
+    transition: transform 0.14s var(--ease), box-shadow 0.14s var(--ease), background 0.14s var(--ease);
+}
+.news-article__copy svg { width: 18px; height: 18px; flex-shrink: 0; }
+@media (hover: hover) {
+    .news-article__copy:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--shadow); }
+}
+.news-article__copy:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--shadow); }
+.news-article__copy[data-state="done"] { background: var(--accent); color: var(--on-accent); }
+.news-article__copy[data-state="error"] { background: var(--warn); color: var(--warn-on); }
 .news-article__meta {
     color: var(--ink-soft);
     font-family: var(--font-mono);
     font-size: 0.8125rem;
-    margin: 0 0 1rem;
+    margin: 0;
     display: flex;
     gap: 0.75rem;
     align-items: center;
@@ -2509,6 +2545,30 @@ textarea, select { font-size: 16px; }
     text-transform: uppercase;
 }
 
+.contact-form__hint { font-weight: 400; letter-spacing: 0.02em; text-transform: none; color: var(--ink-soft); }
+
+.contact-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.contact-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 15px;
+    border: var(--bw-btn) solid var(--ink);
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: var(--sh-sub);
+    transition: transform 0.14s var(--ease), box-shadow 0.14s var(--ease), background 0.14s var(--ease), color 0.14s var(--ease);
+}
+@media (hover: hover) {
+    .contact-chip:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--shadow); }
+}
+.contact-chip:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--shadow); }
+.contact-chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+
 .contact-form input[type="text"],
 .contact-form input[type="email"],
 .contact-form textarea {
@@ -2527,7 +2587,7 @@ textarea, select { font-size: 16px; }
     transition: box-shadow 120ms var(--ease);
 }
 
-.contact-form textarea { resize: vertical; min-height: 150px; }
+.contact-form textarea { resize: none; overflow: hidden; min-height: 150px; }
 .contact-form input:focus, .contact-form textarea:focus { outline: 3px solid var(--accent); outline-offset: 3px; }
 .contact-form input::placeholder, .contact-form textarea::placeholder { color: var(--ink-soft); opacity: 0.8; }
 

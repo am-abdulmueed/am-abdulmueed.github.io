@@ -84,3 +84,5 @@ The website itself is built privacy-first: no third-party tracking scripts, no a
 - **Terms of service** — [pluginstream.pages.dev/terms.html](https://pluginstream.pages.dev/terms.html)
 
 Licensed under the **MIT License** · Copyright (c) 2026 PluginStream.
+
+\- Abdul Mueed

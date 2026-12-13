@@ -107,8 +107,7 @@ Design goals, in order: fast on a cheap phone, readable without JavaScript, priv
 ├── _news/                   # Blog posts (folder name kept for Decap CMS compatibility)
 ├── assets/
 │   ├── css/site.css         # Design tokens + every component
-│   ├── css/privacy.css      # Privacy page additions only
-│   └── images/hero/         # Responsive hero images (jpg + webp, 320/640/960w)
+│   └── css/privacy.css      # Privacy page additions only
 ├── admin/                   # Decap CMS + auxiliary admin pages (noindex)
 ├── workers/                 # Cloudflare Worker for GitHub App OAuth (excluded from the build)
 ├── .github/workflows/       # refresh-stats.yml, indexnow.yml

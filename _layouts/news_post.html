@@ -3,16 +3,24 @@ layout: default
 ---
 <article class="news-article news-article--post container">
     <header class="news-article__header">
-        <p class="news-article__meta">
-            <time datetime="{{ page.date | date_to_xmlschema }}">
-                {{ page.date | date: "%B %-d, %Y" }}
-            </time>
-            {% if page.tags %}
-                {% for tag in page.tags %}
-                    <span class="news-article__tag">{{ tag }}</span>
-                {% endfor %}
-            {% endif %}
-        </p>
+        <div class="news-article__top">
+            <p class="news-article__meta">
+                <time datetime="{{ page.date | date_to_xmlschema }}">
+                    {{ page.date | date: "%B %-d, %Y" }}
+                </time>
+                {% if page.tags %}
+                    {% for tag in page.tags %}
+                        <span class="news-article__tag">{{ tag }}</span>
+                    {% endfor %}
+                {% endif %}
+            </p>
+            <button type="button" class="news-article__copy" id="copyMdBtn"
+                    data-md-url="https://raw.githubusercontent.com/am-abdulmueed/am-abdulmueed.github.io/main/{{ page.path }}"
+                    aria-label="Copy this post as Markdown">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1Zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2Zm0 16H8V7h11v14Z"/></svg>
+                <span class="news-article__copy-label">Copy markdown</span>
+            </button>
+        </div>
         <h1 class="news-article__title">{{ page.title }}</h1>
         {% if page.description %}
             <p class="news-article__lede">{{ page.description }}</p>

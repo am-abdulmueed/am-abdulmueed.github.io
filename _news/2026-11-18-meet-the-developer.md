@@ -70,10 +70,17 @@ My [portfolio](https://am-abdulmueed.vercel.app/) is where I experiment with int
 
 A few things are in the pipeline: pushing PluginStream further, finishing CodeBin, and experimenting with Flutter. Long term I want to keep building tools that are free, ad-free and honest about what they do.
 
-If you want to follow along, the best places are:
-
-- [GitHub](https://github.com/am-abdulmueed) — everything I ship lands here first
-- [am-abdulmueed.me](https://am-abdulmueed.me) — the site you're reading this on
-- Email — [hello@am-abdulmueed.me](mailto:hello@am-abdulmueed.me)
-
 Thanks for reading. If one of these projects is useful to you, that's the whole point.
+
+## Where to find it
+
+* App repository: [github.com/am-abdulmueed/pluginstream](https://github.com/am-abdulmueed/pluginstream)
+* Official downloads: [GitHub Releases](https://github.com/am-abdulmueed/pluginstream/releases)
+* Official website: [pluginstream.pages.dev](https://pluginstream.pages.dev/)
+* Telegram: [t.me/pluginstreamofficial](https://t.me/pluginstreamofficial)
+
+Licensed under the [GPL-3.0 license](https://www.gnu.org/licenses/gpl-3.0.html).
+
+Made by [Abdul Mueed](https://am-abdulmueed.github.io/).
+
+\- Abdul Mueed

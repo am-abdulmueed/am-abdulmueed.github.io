@@ -66,4 +66,15 @@ If we hadn't shipped this position, PluginStream would still be a useful product
 
 We also think that being unambiguous about where we stand is more honest than the typical posture of "we're neutral on policy, we just ship software." Software shapes what's possible; "neutral" is a position. We'd rather pick the position than pretend we don't have one.
 
+## Where to find it
+
+* App repository: [github.com/am-abdulmueed/pluginstream](https://github.com/am-abdulmueed/pluginstream)
+* Official downloads: [GitHub Releases](https://github.com/am-abdulmueed/pluginstream/releases)
+* Official website: [pluginstream.pages.dev](https://pluginstream.pages.dev/)
+* Telegram: [t.me/pluginstreamofficial](https://t.me/pluginstreamofficial)
+
+Licensed under the [GPL-3.0 license](https://www.gnu.org/licenses/gpl-3.0.html).
+
+Made by [Abdul Mueed](https://am-abdulmueed.github.io/).
+
 \- Abdul Mueed
