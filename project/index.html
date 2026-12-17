@@ -9,10 +9,10 @@ permalink: /project/
 <style>
     #repoStats { padding-bottom: 8px; }
 
-    /* GitHub badges (shields.io etc.) inline + responsive rakho. Base rule
-       har README image ko block banata hai (ink border + offset shadow), jis se
-       badge ka shadow us ki doosri copy jaisa dikhta hai aur badges ek ke neeche
-       ek stack ho jate hain. */
+    /* Keep GitHub badges (shields.io etc.) inline + responsive. The base rule
+       makes every README image a block (ink border + offset shadow), which gives
+       each badge a shadow like a duplicate copy and stacks badges one under
+       another. */
     .news-article__body img.gh-badge {
         display: inline-block;
         max-width: 100%;
@@ -37,8 +37,8 @@ permalink: /project/
     .news-article__body a.gh-img-link { text-decoration: none; }
 
     /* ── README responsiveness ────────────────────────────────
-       README kabhi bhi side par overflow na kare: lambi strings toot jayein,
-       wide tables apne andar scroll karein, media 100% par clamp ho. */
+       The README must never overflow sideways: long strings wrap, wide tables
+       scroll within themselves, and media clamps to 100%. */
     .news-article__body { overflow-wrap: anywhere; }
     .news-article__body img,
     .news-article__body svg,
@@ -53,7 +53,7 @@ permalink: /project/
     }
     .news-article__body .readme-scroll > table { margin: 0; min-width: 100%; }
 
-    /* Choti screens par README ko compact kar do (bada content side par na jaye) */
+    /* Keep the README compact on small screens (so wide content does not overflow) */
     @media (max-width: 640px) {
         .news-article__body { font-size: 1rem; }
         .news-article__body h2 { font-size: 1.4rem; margin-top: 2rem; }
@@ -66,8 +66,8 @@ permalink: /project/
     }
 
     /* ── README loading state ─────────────────────────────────
-       Jab tak README fetch ho raha hai, skeleton + indeterminate bar
-       dikhao taake page toota hua na lage. */
+       While the README is being fetched, show a skeleton + indeterminate bar
+       so the page does not look broken. */
     .readme-loading { padding: 4px 0 8px; }
     .news-article__body .readme-loading__status {
         display: flex;
@@ -230,7 +230,7 @@ permalink: /project/
 (() => {
     const OWNER = 'am-abdulmueed';
 
-    /* Repos jin ka live demo hai */
+    /* Repos that have a live demo */
     const LIVE_SITES = {
         'justalink': 'https://am-abdulmueed.me/justalink/',
         'm3readme': 'https://am-abdulmueed.me/m3readme/',
@@ -256,7 +256,7 @@ permalink: /project/
 
     const repo = (new URLSearchParams(location.search).get('repo') || '').trim();
 
-    /* Badge services — in images ko inline/responsive treat karo */
+    /* Badge services — treat these images as inline/responsive */
     const BADGE_PATTERN = /(img\.shields\.io|badgen\.net|badge\.fury\.io|\/badge|badge\.svg|travis-ci\.|codecov\.io|coveralls\.io|api\.netlify\.com|api\.codeclimate\.com|snyk\.io|readthedocs\.org|opencollective\.com|contrib\.rocks|api\.star-history\.com|workflows\/[^\s"'?]*badge)/i;
 
     function fail(message) {
@@ -348,8 +348,8 @@ permalink: /project/
             const holder = document.createElement('div');
             holder.innerHTML = marked.parse(await readmeResponse.text());
 
-            /* Relative links ko GitHub ke absolute URLs par le jao,
-               aur badges ko inline mark karo */
+            /* Rewrite relative links to GitHub absolute URLs,
+               and mark badges as inline */
             holder.querySelectorAll('img[src]').forEach(img => {
                 const src = img.getAttribute('src') || '';
                 if (BADGE_PATTERN.test(src)) {
@@ -357,10 +357,26 @@ permalink: /project/
                     const link = img.closest('a');
                     if (link) link.classList.add('gh-badge-link');
                 }
-                /* Avatars — jaha bhi avatar jaisa link aaye (GitHub profile
-                   pics, gravatar, /avatar/ paths) us ko gol (round) banao. */
+                /* Avatars — wherever an avatar-like link appears (GitHub profile
+                   pics, gravatar, /avatar/ paths), make it round. */
                 if (/avatars\.githubusercontent\.com|secure\.gravatar\.com|\/avatars?\/|^https?:\/\/github\.com\/[^/?#]+\.png/i.test(src)) {
                     img.classList.add('gh-avatar');
+                }
+                /* Images with an explicit `width="..."` (logo, onboarding thumbs,
+                   SVG banners) should render at the given size. Otherwise the
+                   global CSS (`width: auto; max-height: 630px`) turns them into a
+                   full-size block. Apply only a valid width: `130` → 130px and
+                   `100%` → full responsive width. (parseInt("100%") yields 100px,
+                   which makes SVG banners appear tiny.) */
+                const widthAttr = (img.getAttribute('width') || '').trim();
+                let widthCss = '';
+                if (/^\d+$/.test(widthAttr)) widthCss = widthAttr + 'px';
+                else if (/^\d+(\.\d+)?%$/.test(widthAttr)) widthCss = widthAttr;
+                if (widthCss && !img.classList.contains('gh-avatar')) {
+                    img.style.width = widthCss;
+                    img.style.height = 'auto';
+                    img.style.maxHeight = 'none';
+                    img.classList.add('gh-sized');
                 }
                 if (!/^(https?:|data:)/i.test(src)) {
                     img.setAttribute('src', rawBase + src.replace(/^(\.\/|\/)/, ''));
@@ -395,8 +411,8 @@ permalink: /project/
                 }
             });
 
-            /* Wide tables ko scroll container me wrap karo — kai column wali
-               README tables choti screens par side se bahar na jayein. */
+            /* Wrap wide tables in a scroll container — README tables with many
+               columns should not overflow sideways on small screens. */
             holder.querySelectorAll('table').forEach(table => {
                 const wrap = document.createElement('div');
                 wrap.className = 'readme-scroll';
@@ -467,7 +483,7 @@ permalink: /project/
                         await navigator.clipboard.writeText(text);
                         copied = true;
                     } catch (error) {
-                        /* Clipboard API blocked — text select karwa do */
+                        /* Clipboard API blocked — fall back to selecting the text */
                         const range = document.createRange();
                         range.selectNodeContents(code);
                         const selection = window.getSelection();
@@ -528,8 +544,61 @@ permalink: /project/
                 box.appendChild(actions);
             });
 
-            /* nodes ko move karo (innerHTML se dobara banane par button ke
-               click listeners kho jate) */
+            /* ── Consecutive small images → responsive grid ──────────
+               READMEs often place several small images one after another (like
+               12 onboarding previews). The base CSS makes every image a block,
+               turning them into one long vertical column. Wrap such runs in a
+               `.readme-gallery` grid for a proper, tidy structure. This logic
+               runs for every repo's README. */
+            const GALLERY_MAX_W = 320;    /* images up to this width get grouped */
+            const GALLERY_MIN_COUNT = 2;  /* this many or more consecutive images = grid */
+
+            /* Return the image if the node is an <img> itself, or an <a> holding only an image */
+            const galleryImage = node => {
+                if (node.nodeType !== 1) return null;
+                if (node.tagName === 'IMG') return node;
+                if (node.tagName === 'A' && node.children.length === 1
+                    && node.firstElementChild.tagName === 'IMG') {
+                    return node.firstElementChild;
+                }
+                return null;
+            };
+            const isGroupableImage = node => {
+                const img = galleryImage(node);
+                if (!img) return false;
+                if (img.classList.contains('gh-badge') || img.classList.contains('gh-avatar')) return false;
+                /* Only small images with a fixed pixel width get grouped;
+                   do not group `100%` banners (they should stay full-width). */
+                const wAttr = (img.getAttribute('width') || '').trim();
+                if (!/^\d+$/.test(wAttr)) return false;
+                const w = parseInt(wAttr, 10);
+                return w > 0 && w <= GALLERY_MAX_W;
+            };
+            const isBlank = node => node.nodeType === 3 && !node.textContent.trim();
+
+            [holder, ...holder.querySelectorAll('*')].forEach(container => {
+                const children = Array.from(container.childNodes);
+                let i = 0;
+                while (i < children.length) {
+                    if (!isGroupableImage(children[i])) { i++; continue; }
+
+                    /* Collect the run: images plus the whitespace between them */
+                    let j = i + 1;
+                    while (j < children.length && (isGroupableImage(children[j]) || isBlank(children[j]))) j++;
+
+                    const group = children.slice(i, j).filter(node => !isBlank(node));
+                    if (group.length >= GALLERY_MIN_COUNT) {
+                        const gallery = document.createElement('div');
+                        gallery.className = 'readme-gallery';
+                        children[i].parentNode.insertBefore(gallery, children[i]);
+                        group.forEach(node => gallery.appendChild(node));
+                    }
+                    i = j;
+                }
+            });
+
+            /* Move the nodes (rebuilding via innerHTML would lose the button
+               click listeners) */
             readmeEl.replaceChildren(...holder.childNodes);
         } catch (error) {
             readmeEl.innerHTML = '<p>Could not load the README for this repository.</p>';

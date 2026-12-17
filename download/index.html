@@ -402,8 +402,8 @@ permalink: /download/
         return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
     };
 
-    /* Sirf APK assets — baaki desktop builds is page par nahi dikhte.
-       Pehle stable naam (pluginstream.apk) ko prefer karo, warna koi bhi APK. */
+    /* APK assets only — the other desktop builds are not shown on this page.
+       Prefer the stable name (pluginstream.apk) first, otherwise any APK. */
     const apkOf = release => {
         const apks = (release.assets || []).filter(a => /\.apk$/i.test(a.name));
         return apks.find(a => a.name.toLowerCase() === 'pluginstream.apk') || apks[0] || null;

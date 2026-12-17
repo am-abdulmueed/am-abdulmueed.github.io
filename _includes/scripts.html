@@ -149,6 +149,57 @@
         });
     }
 
+    /* ─── Image Lightbox (clicking a README/post image = zoom) ───
+       Delegated click listener — so it also works on dynamically rendered
+       README images. Badges (shields.io) are skipped because they act as
+       their own links. */
+    const lightbox = document.createElement('div');
+    lightbox.className = 'img-lightbox';
+    lightbox.hidden = true;
+    lightbox.setAttribute('role', 'dialog');
+    lightbox.setAttribute('aria-modal', 'true');
+    lightbox.innerHTML =
+        '<button type="button" class="img-lightbox__close" aria-label="Close image">&times;</button>' +
+        '<img class="img-lightbox__img" alt="" />';
+    document.body.appendChild(lightbox);
+
+    const lightboxImg = lightbox.querySelector('.img-lightbox__img');
+    let lightboxTrigger = null;
+
+    const openLightbox = img => {
+        lightboxImg.src = img.currentSrc || img.src;
+        lightboxImg.alt = img.alt || '';
+        lightboxTrigger = img;
+        lightbox.classList.remove('is-zoomed');
+        lightbox.hidden = false;
+        document.documentElement.style.overflow = 'hidden';
+        lightbox.querySelector('.img-lightbox__close').focus();
+    };
+    const closeLightbox = () => {
+        lightbox.hidden = true;
+        lightbox.classList.remove('is-zoomed');
+        lightboxImg.removeAttribute('src');
+        document.documentElement.style.overflow = '';
+        if (lightboxTrigger) lightboxTrigger.focus();
+        lightboxTrigger = null;
+    };
+
+    lightbox.addEventListener('click', event => {
+        if (event.target === lightbox || event.target.closest('.img-lightbox__close')) closeLightbox();
+    });
+    /* Clicking the zoomed image = toggle fit <-> full size */
+    lightboxImg.addEventListener('click', () => lightbox.classList.toggle('is-zoomed'));
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !lightbox.hidden) closeLightbox();
+    });
+    document.addEventListener('click', event => {
+        const img = event.target.closest && event.target.closest('.news-article__body img');
+        if (!img || lightbox.contains(img)) return;
+        if (img.classList.contains('gh-badge')) return;
+        event.preventDefault();
+        openLightbox(img);
+    });
+
     /* ─── Service Worker (offline support) ─── */
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         window.addEventListener('load', () => {
