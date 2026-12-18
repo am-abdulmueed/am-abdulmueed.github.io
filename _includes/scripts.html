@@ -200,6 +200,86 @@
         openLightbox(img);
     });
 
+    /* ─── README / blog media layout ───
+       The global CSS resets images to `width: auto`, which ignores the
+       explicit `width="…"` attribute that blog posts rely on (e.g. a row of
+       `width="19%"` onboarding thumbnails). Honour those sizes, then group
+       runs of small images into a responsive gallery so they do not stack
+       one per line. (The project page runs an equivalent step for the README
+       it fetches, since that content appears after this script runs.) */
+    const GALLERY_MAX_W = 320;       /* fixed-px images up to this width get grouped */
+    const GALLERY_MAX_PERCENT = 50;  /* percent-width images up to this value get grouped */
+    const GALLERY_MIN_COUNT = 2;     /* this many or more consecutive images = grid */
+
+    const applyImageWidth = img => {
+        if (img.classList.contains('gh-avatar')) return;
+        const widthAttr = (img.getAttribute('width') || '').trim();
+        let widthCss = '';
+        if (/^\d+$/.test(widthAttr)) widthCss = widthAttr + 'px';
+        else if (/^\d+(\.\d+)?%$/.test(widthAttr)) widthCss = widthAttr;
+        if (!widthCss) return;
+        img.style.width = widthCss;
+        img.style.height = 'auto';
+        img.style.maxHeight = 'none';
+        img.classList.add('gh-sized');
+    };
+
+    /* The image for an <img> node, or for an <a> wrapping a single image */
+    const galleryImage = node => {
+        if (node.nodeType !== 1) return null;
+        if (node.tagName === 'IMG') return node;
+        if (node.tagName === 'A' && node.children.length === 1
+            && node.firstElementChild.tagName === 'IMG') {
+            return node.firstElementChild;
+        }
+        return null;
+    };
+    const isGroupableImage = node => {
+        const img = galleryImage(node);
+        if (!img) return false;
+        if (img.classList.contains('gh-badge') || img.classList.contains('gh-avatar')) return false;
+        const wAttr = (img.getAttribute('width') || '').trim();
+        if (/^\d+$/.test(wAttr)) return parseInt(wAttr, 10) <= GALLERY_MAX_W;
+        const percent = wAttr.match(/^(\d+(?:\.\d+)?)%$/);
+        return percent ? parseFloat(percent[1]) <= GALLERY_MAX_PERCENT : false;
+    };
+    const isBlank = node => node.nodeType === 3 && !node.textContent.trim();
+
+    const layoutMedia = root => {
+        root.querySelectorAll('img[width]').forEach(applyImageWidth);
+        [root, ...root.querySelectorAll('*')].forEach(container => {
+            const children = Array.from(container.childNodes);
+            let i = 0;
+            while (i < children.length) {
+                if (!isGroupableImage(children[i])) { i++; continue; }
+                /* Collect the run: images plus the whitespace between them */
+                let j = i + 1;
+                while (j < children.length && (isGroupableImage(children[j]) || isBlank(children[j]))) j++;
+                const group = children.slice(i, j).filter(node => !isBlank(node));
+                if (group.length >= GALLERY_MIN_COUNT) {
+                    const gallery = document.createElement('div');
+                    gallery.className = 'readme-gallery';
+                    children[i].parentNode.insertBefore(gallery, children[i]);
+                    group.forEach(node => {
+                        /* A percentage width would shrink to a sliver inside a
+                           grid cell, so let the cell size the thumbnail. */
+                        const img = galleryImage(node);
+                        if (img && /%$/.test(img.style.width || '')) {
+                            img.style.width = '';
+                            img.style.height = '';
+                            img.style.maxHeight = '';
+                            img.classList.remove('gh-sized');
+                        }
+                        gallery.appendChild(node);
+                    });
+                }
+                i = j;
+            }
+        });
+    };
+
+    document.querySelectorAll('.news-article__body').forEach(layoutMedia);
+
     /* ─── Service Worker (offline support) ─── */
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         window.addEventListener('load', () => {

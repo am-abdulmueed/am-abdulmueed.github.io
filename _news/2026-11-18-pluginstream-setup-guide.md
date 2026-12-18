@@ -77,11 +77,14 @@ The website itself is built privacy-first: no third-party tracking scripts, no a
 
 ## Where to find it
 
-- **App repository** — [github.com/am-abdulmueed/pluginstream](https://github.com/am-abdulmueed/pluginstream)
-- **Official website** — [pluginstream.pages.dev](https://pluginstream.pages.dev)
+- **Play Store** — [View on Google Play](https://play.google.com/store/apps/details?id=com.betapix.nexgama)
+- **Official downloads** — [GitHub Releases](https://github.com/am-abdulmueed/pluginstream/releases)
+- **Official website** — [pluginstream.pages.dev](https://pluginstream.pages.dev/)
+- **Source code** — [github.com/am-abdulmueed/pluginstream](https://github.com/am-abdulmueed/pluginstream)
 - **Telegram** — [t.me/pluginstreamofficial](https://t.me/pluginstreamofficial)
-- **Privacy policy** — [pluginstream.pages.dev/privacy.html](https://pluginstream.pages.dev/privacy.html)
-- **Terms of service** — [pluginstream.pages.dev/terms.html](https://pluginstream.pages.dev/terms.html)
+- **Instagram** — [instagram.com/am.abdulmueed.me](https://instagram.com/am.abdulmueed.me)
+- **Email** — [am.abdulmueed3@gmail.com](mailto:am.abdulmueed3@gmail.com)
+- **Developer** — [am-abdulmueed.me](https://am-abdulmueed.me)
 
 Licensed under the **MIT License** · Copyright (c) 2026 PluginStream.
 

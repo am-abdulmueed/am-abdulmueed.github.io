@@ -211,10 +211,14 @@ On Android with PluginStream installed, tap **Install** and confirm in the app, 
 
 ## Where to find it
 
-* App repository: [github.com/am-abdulmueed/pluginstream](https://github.com/am-abdulmueed/pluginstream)
-* Official downloads: [GitHub Releases](https://github.com/am-abdulmueed/pluginstream/releases)
-* Official website: [pluginstream.pages.dev](https://pluginstream.pages.dev/)
-* Telegram: [t.me/pluginstreamofficial](https://t.me/pluginstreamofficial)
+- **Play Store** — [View on Google Play](https://play.google.com/store/apps/details?id=com.betapix.nexgama)
+- **Official downloads** — [GitHub Releases](https://github.com/am-abdulmueed/pluginstream/releases)
+- **Official website** — [pluginstream.pages.dev](https://pluginstream.pages.dev/)
+- **Source code** — [github.com/am-abdulmueed/pluginstream](https://github.com/am-abdulmueed/pluginstream)
+- **Telegram** — [t.me/pluginstreamofficial](https://t.me/pluginstreamofficial)
+- **Instagram** — [instagram.com/am.abdulmueed.me](https://instagram.com/am.abdulmueed.me)
+- **Email** — [am.abdulmueed3@gmail.com](mailto:am.abdulmueed3@gmail.com)
+- **Developer** — [am-abdulmueed.me](https://am-abdulmueed.me)
 
 Licensed under the [GPL-3.0 license](https://www.gnu.org/licenses/gpl-3.0.html).
 

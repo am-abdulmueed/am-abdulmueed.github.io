@@ -1554,7 +1554,15 @@ body::before {
                 background 110ms var(--ease), color 110ms var(--ease);
 }
 @media (hover: hover) {
-    .project-actions .news-list__rss:hover { transform: translate(-3px, -3px); box-shadow: 7px 7px 0 var(--shadow); }
+    /* Fill with the accent on hover so the text keeps its contrast in every theme.
+       Without the explicit background here, the surface background of the outlined
+       button wins and the on-accent text colour becomes unreadable. */
+    .project-actions .news-list__rss:hover {
+        background: var(--accent);
+        color: var(--on-accent);
+        transform: translate(-3px, -3px);
+        box-shadow: 7px 7px 0 var(--shadow);
+    }
 }
 .project-actions .news-list__rss:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--shadow); }
 
